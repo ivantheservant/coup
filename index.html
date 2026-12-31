@@ -1425,6 +1425,8 @@
       if (needReact || needLose) { bannerClass = 'urgent-turn'; bannerText = needLose ? t('losePrompt') : t('reactPrompt'); }
       else if (needExchange) { bannerClass = 'my-turn'; bannerText = t('exchangePrompt'); }
       else if (isMyTurn) { bannerClass = 'my-turn'; bannerText = t('yourTurn'); }
+      // 遊戲結束後不再顯示「等待行動」
+      if (g.winnerId) { bannerClass = 'my-turn'; bannerText = t('gameOverTitle'); }
 
       let centerHtml = '';
 
