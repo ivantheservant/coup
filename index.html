@@ -579,6 +579,9 @@
     }
 
     .hidden { display: none !important; }
+    /* 手機向下拉時不重新整理頁面 */
+    html, body { overscroll-behavior-y: none; }
+    .main-view, .modal-box { overscroll-behavior: contain; }
   </style>
 </head>
 <body>
@@ -1819,6 +1822,8 @@
 
     // 關閉分頁時通知對方，讓電腦盡快接手
     window.addEventListener('pagehide', cleanupPeer);
+    // 仍在網上房間時，離開頁面前先詢問
+    window.addEventListener('beforeunload', e => { if (app.peer) { e.preventDefault(); e.returnValue = ''; } });
 
     window.addEventListener('load', () => {
       try {
