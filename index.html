@@ -1,0 +1,1667 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>政變對決 · Coup</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <style>
+    :root {
+      --bg: #F3F4F8;
+      --surface: #FFFFFF;
+      --surface-soft: #F8FAFC;
+      --ink: #0F172A;
+      --ink-sub: #334155;
+      --muted: #475569;
+      --border: #CBD5E1;
+      --border-strong: #94A3B8;
+      --primary: #4338CA;
+      --primary-dark: #312E81;
+      --primary-soft: #E0E7FF;
+      --gold: #B45309;
+      --gold-soft: #FEF3C7;
+      --red: #B91C1C;
+      --red-soft: #FEE2E2;
+      --green: #15803D;
+      --green-soft: #DCFCE7;
+      --purple: #7E22CE;
+      --purple-soft: #F3E8FF;
+
+      --fs-xs: 15px;
+      --fs-sm: 17px;
+      --fs-base: 19px;
+      --fs-lg: 22px;
+      --fs-xl: 26px;
+      --fs-2xl: 32px;
+      --btn-h: 54px;
+      --radius: 16px;
+    }
+
+    body.font-xl {
+      --fs-xs: 17px;
+      --fs-sm: 19px;
+      --fs-base: 22px;
+      --fs-lg: 25px;
+      --fs-xl: 29px;
+      --fs-2xl: 35px;
+      --btn-h: 60px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #E2E8F0;
+      color: var(--ink);
+      font-family: 'Noto Sans TC', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: var(--fs-base);
+      line-height: 1.5;
+      min-height: 100dvh;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 36px rgba(15, 23, 42, 0.14);
+    }
+
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: #1E1B4B;
+      color: #FFFFFF;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .top-title {
+      font-weight: 900;
+      font-size: var(--fs-sm);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .top-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      background: #312E81;
+      color: #FFFFFF;
+      border: 1.5px solid #6366F1;
+      border-radius: 10px;
+      padding: 6px 10px;
+      min-height: 40px;
+      min-width: 40px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-btn.active {
+      background: #D97706;
+      border-color: #FCD34D;
+    }
+
+    .main-view {
+      flex: 1;
+      padding: 14px 14px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+    }
+
+    .hero-box {
+      text-align: center;
+      background: linear-gradient(180deg, #EEF2FF 0%, #FFFFFF 100%);
+      border: 2.5px solid var(--primary);
+      padding: 20px 14px;
+    }
+
+    .role-strip {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .role-mini {
+      border-radius: 10px;
+      padding: 6px 2px;
+      font-size: 12px;
+      font-weight: 800;
+      text-align: center;
+      border: 1.5px solid transparent;
+    }
+
+    h1 { margin: 0 0 6px; font-size: var(--fs-2xl); line-height: 1.2; font-weight: 900; }
+    h2 { margin: 0 0 10px; font-size: var(--fs-xl); line-height: 1.3; font-weight: 800; }
+    h3 { margin: 0 0 8px; font-size: var(--fs-lg); line-height: 1.3; font-weight: 800; }
+    p { margin: 0 0 10px; color: var(--ink-sub); }
+    p:last-child { margin-bottom: 0; }
+
+    .field-label {
+      display: block;
+      font-weight: 800;
+      font-size: var(--fs-sm);
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .text-input {
+      width: 100%;
+      min-height: var(--btn-h);
+      padding: 10px 14px;
+      font-family: inherit;
+      font-size: var(--fs-lg);
+      font-weight: 700;
+      color: var(--ink);
+      background: #FFFFFF;
+      border: 2px solid var(--border-strong);
+      border-radius: 12px;
+      outline: none;
+    }
+
+    .text-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(67, 56, 202, 0.2);
+    }
+
+    .btn {
+      width: 100%;
+      min-height: var(--btn-h);
+      padding: 12px 16px;
+      border-radius: 14px;
+      border: 2px solid transparent;
+      font-family: inherit;
+      font-size: var(--fs-base);
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-align: center;
+    }
+
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #FFFFFF; border-color: var(--primary-dark); }
+    .btn-green { background: var(--green); color: #FFFFFF; border-color: #14532D; }
+    .btn-red { background: var(--red); color: #FFFFFF; border-color: #7F1D1D; }
+    .btn-gold { background: var(--gold); color: #FFFFFF; border-color: #78350F; }
+    .btn-purple { background: var(--purple); color: #FFFFFF; border-color: #581C87; }
+    .btn-outline { background: #FFFFFF; color: var(--ink); border-color: var(--border-strong); }
+
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .count-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+
+    .count-pill {
+      min-height: 50px;
+      border-radius: 12px;
+      border: 2px solid var(--border-strong);
+      background: #FFFFFF;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: var(--fs-base);
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .count-pill.selected { background: var(--primary); color: #FFFFFF; border-color: var(--primary-dark); }
+
+    .room-code-box {
+      background: #1E1B4B;
+      color: #FDE68A;
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .room-code-val { font-size: 38px; font-weight: 900; letter-spacing: 0.18em; line-height: 1.2; margin: 4px 0; }
+
+    .lobby-player {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 8px;
+      font-weight: 800;
+    }
+
+    .turn-banner {
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-weight: 900;
+      font-size: var(--fs-lg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border: 2px solid transparent;
+    }
+
+    .turn-banner.my-turn { background: var(--green-soft); color: #14532D; border-color: var(--green); }
+    .turn-banner.other-turn { background: var(--gold-soft); color: #78350F; border-color: var(--gold); }
+    .turn-banner.urgent-turn { background: var(--red-soft); color: #7F1D1D; border-color: var(--red); }
+
+    .players-stack { display: flex; flex-direction: column; gap: 10px; }
+
+    .player-card {
+      background: #FFFFFF;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    .player-card.active { border-color: var(--primary); background: #F5F7FF; }
+    .player-card.dead { opacity: 0.55; background: #F1F5F9; border-style: dashed; }
+
+    .player-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: var(--fs-xs);
+      font-weight: 800;
+      background: #E2E8F0;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .badge-coin { background: var(--gold-soft); color: #78350F; border: 1.5px solid #F59E0B; }
+
+    .influence-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .inf-card {
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+      font-weight: 900;
+      font-size: var(--fs-sm);
+      border: 2px solid var(--border-strong);
+      background: #FFFFFF;
+    }
+
+    .inf-card.facedown { background: #1E1B4B; color: #E0E7FF; border-color: #312E81; }
+    .inf-card.lost { background: #F1F5F9; color: #64748B; border-color: #CBD5E1; text-decoration: line-through; }
+
+    .role-duke { background: #F3E8FF; color: #581C87; border-color: #9333EA; }
+    .role-assassin { background: #E2E8F0; color: #0F172A; border-color: #475569; }
+    .role-captain { background: #DBEAFE; color: #1E3A8A; border-color: #2563EB; }
+    .role-ambassador { background: #DCFCE7; color: #14532D; border-color: #16A34A; }
+    .role-contessa { background: #FEE2E2; color: #7F1D1D; border-color: #DC2626; }
+
+    /* Action Buttons Grid */
+    .action-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .act-btn {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 2px solid var(--border-strong);
+      background: #FFFFFF;
+      color: var(--ink);
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .act-btn:active:not(:disabled) { transform: scale(0.985); }
+    .act-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .act-btn.must-coup { border-color: var(--red); background: var(--red-soft); }
+
+    .act-title { font-weight: 900; font-size: var(--fs-base); color: var(--ink); }
+    .act-sub { font-size: var(--fs-xs); color: var(--ink-sub); margin-top: 2px; }
+
+    .urgent-box {
+      background: #FFFBEB;
+      border: 3px solid var(--red);
+      border-radius: 18px;
+      padding: 18px 16px;
+    }
+
+    .log-strip {
+      background: #1E1B4B;
+      color: #F8FAFC;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: var(--fs-sm);
+    }
+
+    .log-strip-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      color: #FDE68A;
+      font-weight: 800;
+      font-size: var(--fs-xs);
+    }
+
+    .info-note {
+      background: var(--gold-soft);
+      border: 1.5px solid #F59E0B;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: var(--fs-sm);
+      color: #78350F;
+      font-weight: 700;
+    }
+
+    .divider { height: 1.5px; background: var(--border); margin: 14px 0; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 450px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      background: #FFFFFF;
+      border: 3px solid var(--primary);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    .modal-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+
+    .toast {
+      position: fixed;
+      top: 70px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 120;
+      background: #0F172A;
+      color: #FDE68A;
+      padding: 12px 18px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: var(--fs-sm);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="top-title" id="topTitle">👑 政變對決 · Coup</div>
+      <div class="top-controls">
+        <button type="button" class="icon-btn" id="btnLang">EN</button>
+        <button type="button" class="icon-btn" id="btnFont">特大</button>
+        <button type="button" class="icon-btn active" id="btnSound">🔊</button>
+        <button type="button" class="icon-btn" id="btnRules">?</button>
+      </div>
+    </header>
+    <main class="main-view" id="mainView"></main>
+  </div>
+
+  <div class="modal-backdrop hidden" id="modalBackdrop">
+    <div class="modal-box" id="modalBox"></div>
+  </div>
+  <div class="toast hidden" id="toastEl"></div>
+
+  <script>
+    'use strict';
+
+    const ROLES = [
+      { id: 'duke', icon: '👑', tc: '公爵', en: 'Duke', cls: 'role-duke', descTc: '徵稅拿 3 元；阻擋別人拿外援', descEn: 'Tax +3 coins; Block Foreign Aid' },
+      { id: 'assassin', icon: '🗡', tc: '刺客', en: 'Assassin', cls: 'role-assassin', descTc: '付 3 元暗殺對手 1 張牌', descEn: 'Pay 3 coins to Assassinate a player' },
+      { id: 'captain', icon: '⚓', tc: '隊長', en: 'Captain', cls: 'role-captain', descTc: '向對手勒索 2 元；阻擋勒索', descEn: 'Steal 2 coins; Block Stealing' },
+      { id: 'ambassador', icon: '📜', tc: '大使', en: 'Ambassador', cls: 'role-ambassador', descTc: '從牌庫抽 2 張任選換牌；阻擋勒索', descEn: 'Swap cards with Deck; Block Stealing' },
+      { id: 'contessa', icon: '🌹', tc: '伯爵夫人', en: 'Contessa', cls: 'role-contessa', descTc: '阻擋對自己的暗殺', descEn: 'Blocks an Assassination against you' }
+    ];
+
+    function roleObj(id) { return ROLES.find(r => r.id === id) || ROLES[0]; }
+    function roleName(id) { const r = roleObj(id); return r.icon + ' ' + (app.lang === 'tc' ? r.tc : r.en); }
+
+    const I18N = {
+      tc: {
+        appTitle: '政變對決 · Coup',
+        appSub: '5 種角色吹牛與抓包對決 · 4–5 人最刺激，10 分鐘一局（支援 Discord 語音開房）',
+        langBtn: 'EN',
+        fontNormal: '特大',
+        fontXL: '大字',
+        yourName: '你的暱稱',
+        namePlaceholder: '例如：阿明',
+        onlineTitle: '線上開房（與朋友 Discord 語音玩）',
+        createRoom: '建立線上房間（做房主）',
+        joinRoomLabel: '輸入 4 位數房號加入',
+        joinPlaceholder: '例如：C5M8',
+        joinRoom: '加入朋友房間',
+        soloTitle: '單機即時試玩（與電腦對戰）',
+        soloDesc: '立刻體驗吹牛、抓包質疑與阻擋的刺激節奏！',
+        playersUnit: '人',
+        startSolo: '開始單機對戰',
+        lobbyTitle: '線上房間等候室',
+        roomCodeLabel: '房間號碼（告訴 Discord 朋友）',
+        copyLink: '複製邀請連結',
+        copyCode: '複製房號',
+        copied: '已複製到剪貼簿！',
+        leaveRoom: '離開房間',
+        hostTag: '房主',
+        youTag: '你',
+        waitingHost: '等待房主開始遊戲…',
+        fillBots: '用電腦補滿至 5 人並開始',
+        startOnline: '開始遊戲',
+        needPlayers: '至少需要 3 人（4–5 人最佳，亦可先補電腦試玩）',
+        connecting: '正在連接 P2P 伺服器…',
+        connFailed: '連線失敗，請檢查房號或改試單機模式。',
+        hostLeft: '房主已離線，房間已結束。',
+        // Game UI
+        yourTurn: '輪到你行動！',
+        reactPrompt: '請決定：放行、抓包或阻擋？',
+        losePrompt: '請選擇要翻開棄掉的 1 張角色牌',
+        exchangePrompt: '大使換牌：請選擇要保留的角色牌',
+        waitingOther: (n) => `等待 ${n} 行動…`,
+        coins: (n) => `💰 ${n} 元`,
+        deckLeft: (n) => `牌庫 ${n}`,
+        hiddenCard: '暗牌',
+        yourCards: '你的暗牌（只有你看到）',
+        mustCoupNote: '你已有 10 元以上，本回合必須發動「政變（7 元）」！',
+        chooseAction: '選擇本回合行動（可吹牛宣稱任何角色！）',
+        pickTargetTitle: (act) => `選擇「${act}」的目標玩家`,
+        cancel: '取消',
+        act_income: '收入 Income（+1 元）',
+        sub_income: '穩拿 1 元，不可質疑、不可阻擋',
+        act_aid: '外援 Foreign Aid（+2 元）',
+        sub_aid: '拿 2 元，但會被公爵阻擋',
+        act_coup: '政變 Coup（付 7 元）',
+        sub_coup: '直接令 1 位對手棄 1 張牌，不可阻擋',
+        act_tax: '徵稅 Tax [宣稱公爵]',
+        sub_tax: '拿 3 元（可被抓包）',
+        act_assassinate: '暗殺 Assassinate [宣稱刺客 · 付 3 元]',
+        sub_assassinate: '令 1 位對手棄 1 張牌（可被伯爵夫人擋）',
+        act_steal: '勒索 Steal [宣稱隊長]',
+        sub_steal: '從 1 位對手偷 2 元（可被隊長／大使擋）',
+        act_exchange: '換牌 Exchange [宣稱大使]',
+        sub_exchange: '抽 2 張牌替換手牌（可被抓包）',
+        // Reaction Window
+        reactActionDesc: (a, act, tgt) => tgt ? `${a} 對 ${tgt} 宣稱發動「${act}」！` : `${a} 宣稱發動「${act}」！`,
+        reactBlockDesc: (blocker, role) => `${blocker} 宣稱持有「${role}」發動阻擋！`,
+        btnPass: '放行（不質疑）',
+        btnChallenge: '抓包質疑！（他講大話！）',
+        btnBlockWith: (role) => `宣稱「${role}」阻擋！`,
+        waitingResponses: '等待其他玩家決定是否質疑或阻擋…',
+        confirmKeep: (n) => `確認保留這 ${n} 張牌`,
+        latestLog: '最新戰況',
+        viewAllLog: '全部紀錄',
+        fullLogTitle: '完整戰況紀錄',
+        close: '關閉',
+        backHome: '返回主頁',
+        playAgain: '再玩一局',
+        gameOverTitle: '政變勝利！',
+        winnerBanner: (name) => `🏆 ${name} 成為最後生還者，稱霸城邦！`,
+        rulesTitle: '5 種角色速查與簡易規則',
+        rulesHtml: `
+          <h3>1. 遊戲目標</h3>
+          <p>每人開局有 <strong>2 張暗牌</strong>（等同 2 條命）與 <strong>2 元</strong>。兩張牌都翻開即出局，最後生還者勝出！</p>
+          <div class="divider"></div>
+          <h3>2. 吹牛與抓包規則</h3>
+          <p>你<strong>不需要真的持有該角色</strong>也能宣稱發動技能！但若有人按「抓包質疑」：</p>
+          <p>• 若你<strong>真的有這張牌</strong>：質疑者立刻棄 1 張牌，你把該牌洗回牌庫重抽 1 張，行動照常生效。</p>
+          <p>• 若你<strong>在吹牛</strong>：你立刻棄 1 張牌，該行動取消。</p>
+          <div class="divider"></div>
+          <h3>3. 五大角色速查</h3>
+          ${ROLES.map(r => `<p><strong>${r.icon} ${r.tc}（${r.en}）：</strong>${r.descTc}</p>`).join('')}
+        `,
+        logStart: (n) => `牌局開始（${n} 人局）！每人發 2 張暗牌與 2 元。`,
+        logIncome: (a) => `${a} 領取收入（+1 元）。`,
+        logAid: (a) => `${a} 獲得外援（+2 元）。`,
+        logTax: (a) => `${a} 以公爵徵稅（+3 元）。`,
+        logSteal: (a, b, n) => `${a} 以隊長從 ${b} 偷走 ${n} 元！`,
+        logExchange: (a) => `${a} 以大使從牌庫替換了手牌。`,
+        logCoup: (a, b) => `💥 ${a} 付 7 元對 ${b} 發動政變！`,
+        logAssassinate: (a, b) => `🗡 ${a} 暗殺了 ${b}！`,
+        logClaim: (a, act, tgt) => tgt ? `${a} 對 ${tgt} 宣稱發動「${act}」…` : `${a} 宣稱發動「${act}」…`,
+        logBlockClaim: (a, role) => `🛡 ${a} 宣稱用「${role}」阻擋！`,
+        logChallengeWin: (ch, target, role) => `🚨 抓包成功！${target} 根本沒有「${role}」，須自棄 1 張牌！`,
+        logChallengeFail: (ch, target, role) => `😱 抓包失敗！${target} 亮出「${role}」並重抽新牌，${ch} 須棄 1 張牌！`,
+        logLostCard: (p, role) => `💀 ${p} 翻開並失去了「${role}」。`,
+        logBlocked: (act) => `🛡 「${act}」已被成功阻擋！`,
+        botNames: ['阿強', '瑪麗', '老陳', '阿文', '佩佩']
+      },
+      en: {
+        appTitle: 'Coup · City-State Showdown',
+        appSub: '5-Role Bluff & Challenge Card Game · Best at 4–5P, 10 min/match (Discord Ready)',
+        langBtn: '繁體',
+        fontNormal: 'A++',
+        fontXL: 'A+',
+        yourName: 'Your Nickname',
+        namePlaceholder: 'e.g. Alex',
+        onlineTitle: 'Online Room (Play over Discord Voice)',
+        createRoom: 'Create Online Room (Host)',
+        joinRoomLabel: 'Enter 4-Letter Room Code',
+        joinPlaceholder: 'e.g. C5M8',
+        joinRoom: 'Join Friend’s Room',
+        soloTitle: 'Instant Solo Mode (vs AI Bots)',
+        soloDesc: 'Try bluffing, challenging, and blocking right away!',
+        playersUnit: 'P',
+        startSolo: 'Start Solo Match',
+        lobbyTitle: 'Online Room Lobby',
+        roomCodeLabel: 'Room Code (Share on Discord)',
+        copyLink: 'Copy Invite Link',
+        copyCode: 'Copy Code',
+        copied: 'Copied to clipboard!',
+        leaveRoom: 'Leave Room',
+        hostTag: 'Host',
+        youTag: 'You',
+        waitingHost: 'Waiting for Host to start…',
+        fillBots: 'Fill to 5 Players with Bots & Start',
+        startOnline: 'Start Match',
+        needPlayers: 'Need at least 3 players (4–5 is best, or fill with bots below)',
+        connecting: 'Connecting to P2P broker…',
+        connFailed: 'Connection failed. Check room code or try Solo Mode.',
+        hostLeft: 'Host disconnected. Room closed.',
+        yourTurn: 'Your Turn!',
+        reactPrompt: 'Pass, Challenge, or Block?',
+        losePrompt: 'Choose 1 Influence card to reveal & lose',
+        exchangePrompt: 'Ambassador: Pick cards to keep',
+        waitingOther: (n) => `Waiting for ${n}…`,
+        coins: (n) => `💰 ${n}`,
+        deckLeft: (n) => `Deck ${n}`,
+        hiddenCard: 'Hidden',
+        yourCards: 'Your Influence Cards (Private)',
+        mustCoupNote: 'You have 10+ coins — you MUST launch a Coup (7 coins)!',
+        chooseAction: 'Choose Your Action (You may bluff any role!)',
+        pickTargetTitle: (act) => `Pick Target for "${act}"`,
+        cancel: 'Cancel',
+        act_income: 'Income (+1 Coin)',
+        sub_income: 'Safe +1 coin (cannot be blocked or challenged)',
+        act_aid: 'Foreign Aid (+2 Coins)',
+        sub_aid: '+2 coins (can be blocked by Duke)',
+        act_coup: 'Coup (Pay 7 Coins)',
+        sub_coup: 'Force target to lose 1 card (unblockable)',
+        act_tax: 'Tax [Claim Duke]',
+        sub_tax: '+3 coins (challengeable)',
+        act_assassinate: 'Assassinate [Claim Assassin · 3 Coins]',
+        sub_assassinate: 'Target loses 1 card (Contessa blocks)',
+        act_steal: 'Steal [Claim Captain]',
+        sub_steal: 'Take 2 coins (Captain/Ambassador blocks)',
+        act_exchange: 'Exchange [Claim Ambassador]',
+        sub_exchange: 'Draw 2 from Deck & swap (challengeable)',
+        reactActionDesc: (a, act, tgt) => tgt ? `${a} claims "${act}" targeting ${tgt}!` : `${a} claims "${act}"!`,
+        reactBlockDesc: (blocker, role) => `${blocker} claims "${role}" to BLOCK!`,
+        btnPass: 'Allow / Pass',
+        btnChallenge: 'Challenge! (Call Bluff!)',
+        btnBlockWith: (role) => `Block with "${role}"!`,
+        waitingResponses: 'Waiting for other players to respond…',
+        confirmKeep: (n) => `Confirm Keeping ${n} Card(s)`,
+        latestLog: 'Latest Action',
+        viewAllLog: 'Full Log',
+        fullLogTitle: 'Complete Action Log',
+        close: 'Close',
+        backHome: 'Back to Home',
+        playAgain: 'Play Again',
+        gameOverTitle: 'Victory!',
+        winnerBanner: (name) => `🏆 ${name} is the last ruler standing!`,
+        rulesTitle: '5 Roles Cheat Sheet & Quick Rules',
+        rulesHtml: `
+          <h3>1. Objective</h3>
+          <p>Start with <strong>2 hidden cards</strong> (2 lives) and <strong>2 coins</strong>. Lose both cards and you’re out; last survivor wins!</p>
+          <div class="divider"></div>
+          <h3>2. Bluffing & Challenging</h3>
+          <p>You may claim <strong>any role action</strong> even without holding the card. If someone challenges:</p>
+          <p>• <strong>Truthful:</strong> Challenger loses 1 card; you shuffle that card back and draw a fresh replacement.</p>
+          <p>• <strong>Bluffing:</strong> You lose 1 card and your action fails.</p>
+          <div class="divider"></div>
+          <h3>3. The 5 Roles</h3>
+          ${ROLES.map(r => `<p><strong>${r.icon} ${r.en}:</strong> ${r.descEn}</p>`).join('')}
+        `,
+        logStart: (n) => `Match started (${n} players)! 2 cards & 2 coins dealt.`,
+        logIncome: (a) => `${a} took Income (+1 coin).`,
+        logAid: (a) => `${a} took Foreign Aid (+2 coins).`,
+        logTax: (a) => `${a} used Duke to Tax (+3 coins).`,
+        logSteal: (a, b, n) => `${a} stole ${n} coin(s) from ${b}!`,
+        logExchange: (a) => `${a} exchanged cards with the Court Deck.`,
+        logCoup: (a, b) => `💥 ${a} paid 7 coins to Coup ${b}!`,
+        logAssassinate: (a, b) => `🗡 ${a} assassinated ${b}!`,
+        logClaim: (a, act, tgt) => tgt ? `${a} claims ${act} on ${tgt}…` : `${a} claims ${act}…`,
+        logBlockClaim: (a, role) => `🛡 ${a} claims ${role} to block!`,
+        logChallengeWin: (ch, target, role) => `🚨 Caught bluffing! ${target} had no ${role} and loses 1 card!`,
+        logChallengeFail: (ch, target, role) => `😱 Challenge failed! ${target} showed ${role} and redrew; ${ch} loses 1 card!`,
+        logLostCard: (p, role) => `💀 ${p} revealed and lost ${role}.`,
+        logBlocked: (act) => `🛡 ${act} was blocked!`,
+        botNames: ['Alex', 'Maya', 'Sam', 'Leo', 'Chloe']
+      }
+    };
+
+    const SFX = {
+      ctx: null, enabled: true,
+      init() {
+        if (!this.ctx && (window.AudioContext || window.webkitAudioContext)) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+      },
+      play(type) {
+        if (!this.enabled) return;
+        try {
+          this.init(); if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type === 'hit' ? 'sawtooth' : 'triangle';
+          osc.frequency.setValueAtTime(type === 'hit' ? 180 : (type === 'coin' ? 660 : 480), now);
+          osc.frequency.exponentialRampToValueAtTime(type === 'hit' ? 60 : 880, now + 0.14);
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          osc.connect(gain); gain.connect(this.ctx.destination);
+          osc.start(now); osc.stop(now + 0.17);
+        } catch (e) {}
+      }
+    };
+
+    const app = {
+      lang: 'tc', fontXL: false, screen: 'home', mode: 'solo',
+      playerName: '', soloCount: 5, myPlayerId: 'p0',
+      pendingTargetAct: null,
+      exchangeKeepIdx: [],
+      peer: null, roomCode: '', hostConn: null, clientConns: {}, lobbyPlayers: [], statusMsg: '',
+      game: null, botTimer: null
+    };
+
+    function t(key, ...args) {
+      const v = I18N[app.lang][key];
+      return typeof v === 'function' ? v(...args) : v;
+    }
+    function actLabel(a) { return t('act_' + a); }
+    function showToast(m) {
+      const el = document.getElementById('toastEl');
+      el.textContent = m; el.classList.remove('hidden');
+      clearTimeout(el._t); el._t = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => showToast(t('copied'))).catch(() => fallbackCopy(text));
+      else fallbackCopy(text);
+    }
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); showToast(t('copied')); } catch (e) {} document.body.removeChild(ta);
+    }
+    function shuffle(a) {
+      const r = a.slice();
+      for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; }
+      return r;
+    }
+
+    // ==================== COUP GAME ENGINE ====================
+    function pushLog(g, key, params = {}) {
+      g.logs.unshift({ key, params });
+      if (g.logs.length > 40) g.logs.pop();
+    }
+
+    function formatLog(l) {
+      const p = l.params || {};
+      if (l.key === 'logStart') return t('logStart', p.n);
+      if (l.key === 'logIncome') return t('logIncome', p.a);
+      if (l.key === 'logAid') return t('logAid', p.a);
+      if (l.key === 'logTax') return t('logTax', p.a);
+      if (l.key === 'logSteal') return t('logSteal', p.a, p.b, p.n);
+      if (l.key === 'logExchange') return t('logExchange', p.a);
+      if (l.key === 'logCoup') return t('logCoup', p.a, p.b);
+      if (l.key === 'logAssassinate') return t('logAssassinate', p.a, p.b);
+      if (l.key === 'logClaim') return t('logClaim', p.a, actLabel(p.act), p.tgt);
+      if (l.key === 'logBlockClaim') return t('logBlockClaim', p.a, roleName(p.role));
+      if (l.key === 'logChallengeWin') return t('logChallengeWin', p.ch, p.target, roleName(p.role));
+      if (l.key === 'logChallengeFail') return t('logChallengeFail', p.ch, p.target, roleName(p.role));
+      if (l.key === 'logLostCard') return t('logLostCard', p.p, roleName(p.role));
+      if (l.key === 'logBlocked') return t('logBlocked', actLabel(p.act));
+      return '';
+    }
+
+    function aliveCards(p) { return p.cards.filter(c => c.alive); }
+    function isAlive(p) { return aliveCards(p).length > 0; }
+    function living(g) { return g.players.filter(isAlive); }
+
+    function startNewMatch(specs) {
+      clearTimeout(app.botTimer);
+      let deck = [];
+      ROLES.forEach(r => { for (let i = 0; i < 3; i++) deck.push(r.id); });
+      deck = shuffle(deck);
+
+      const players = specs.map(s => ({
+        id: s.id, name: s.name, isBot: !!s.isBot, coins: 2,
+        cards: [
+          { role: deck.pop(), alive: true },
+          { role: deck.pop(), alive: true }
+        ]
+      }));
+
+      const g = {
+        deck, players, turnIdx: 0, winnerId: null, logs: [],
+        // phase: 'action' | 'react_action' | 'react_block' | 'lose_card' | 'exchange'
+        phase: 'action',
+        act: null, // { type, actorId, targetId, claimedRole, passedIds: [], blockerId, blockRole }
+        loseCtx: null, // { playerId, nextStep }
+        exchangeCtx: null // { playerId, pool: [roleId...], keepCount }
+      };
+      pushLog(g, 'logStart', { n: players.length });
+      app.game = g; app.screen = 'game'; app.pendingTargetAct = null; app.exchangeKeepIdx = [];
+      syncAndRender();
+    }
+
+    function checkWinner(g) {
+      const al = living(g);
+      if (al.length <= 1) {
+        g.winnerId = al[0] ? al[0].id : null;
+        g.phase = 'gameover';
+        return true;
+      }
+      return false;
+    }
+
+    function nextTurn(g) {
+      if (checkWinner(g)) return;
+      g.phase = 'action'; g.act = null; g.loseCtx = null; g.exchangeCtx = null;
+      const n = g.players.length;
+      for (let step = 1; step <= n; step++) {
+        const idx = (g.turnIdx + step) % n;
+        if (isAlive(g.players[idx])) { g.turnIdx = idx; return; }
+      }
+    }
+
+    function promptLoseCard(g, playerId, afterFnName) {
+      const p = g.players.find(x => x.id === playerId);
+      const aliveIdx = p.cards.map((c, i) => c.alive ? i : -1).filter(i => i !== -1);
+      if (aliveIdx.length === 0) { runAfterLose(g, afterFnName); return; }
+      if (aliveIdx.length === 1) {
+        p.cards[aliveIdx[0]].alive = false;
+        pushLog(g, 'logLostCard', { p: p.name, role: p.cards[aliveIdx[0]].role });
+        SFX.play('hit');
+        if (!checkWinner(g)) runAfterLose(g, afterFnName);
+        return;
+      }
+      g.phase = 'lose_card';
+      g.loseCtx = { playerId, afterFnName };
+    }
+
+    function handleChooseLoseCard(g, playerId, cardIdx) {
+      if (g.phase !== 'lose_card' || !g.loseCtx || g.loseCtx.playerId !== playerId) return;
+      const p = g.players.find(x => x.id === playerId);
+      if (!p.cards[cardIdx] || !p.cards[cardIdx].alive) return;
+      p.cards[cardIdx].alive = false;
+      pushLog(g, 'logLostCard', { p: p.name, role: p.cards[cardIdx].role });
+      SFX.play('hit');
+      const after = g.loseCtx.afterFnName;
+      g.loseCtx = null;
+      if (!checkWinner(g)) runAfterLose(g, after);
+    }
+
+    function runAfterLose(g, name) {
+      if (name === 'resolve_action') resolveAction(g);
+      else if (name === 'next_turn') nextTurn(g);
+      else if (name === 'allow_block') openBlockWindow(g);
+    }
+
+    // 只讓目標決定是否阻擋；沒有可阻擋的人就直接執行行動。
+    function openBlockWindow(g) {
+      const target = g.players.find(p => p.id === g.act.targetId);
+      if (!getBlockRoles(g.act.type).length || !target || !isAlive(target)) { resolveAction(g); return; }
+      g.phase = 'react_action';
+      g.act.claimedRole = null;
+      g.act.passedIds = g.players.filter(p => p.id !== target.id).map(p => p.id);
+    }
+
+    function swapProvenCard(g, player, roleId) {
+      const idx = player.cards.findIndex(c => c.alive && c.role === roleId);
+      if (idx !== -1) {
+        g.deck.push(player.cards[idx].role);
+        g.deck = shuffle(g.deck);
+        player.cards[idx].role = g.deck.pop();
+      }
+    }
+
+    function getBlockRoles(actType) {
+      if (actType === 'aid') return ['duke'];
+      if (actType === 'assassinate') return ['contessa'];
+      if (actType === 'steal') return ['captain', 'ambassador'];
+      return [];
+    }
+
+    function canRespond(g, pid) {
+      if (!g.act) return false;
+      const p = g.players.find(x => x.id === pid);
+      if (!p || !isAlive(p)) return false;
+      if (g.phase === 'react_action') {
+        if (pid === g.act.actorId) return false;
+        return !g.act.passedIds.includes(pid);
+      }
+      if (g.phase === 'react_block') {
+        if (pid === g.act.blockerId) return false;
+        return !g.act.passedIds.includes(pid);
+      }
+      return false;
+    }
+
+    function handleDeclareAction(g, actorId, type, targetId) {
+      if (g.phase !== 'action') return;
+      const actor = g.players[g.turnIdx];
+      if (!actor || actor.id !== actorId) return;
+      if (actor.coins >= 10 && type !== 'coup') return;
+
+      if (type === 'income') {
+        actor.coins += 1;
+        pushLog(g, 'logIncome', { a: actor.name });
+        SFX.play('coin');
+        nextTurn(g);
+        return;
+      }
+
+      if (type === 'coup') {
+        if (actor.coins < 7) return;
+        const tgt = g.players.find(p => p.id === targetId && isAlive(p));
+        if (!tgt) return;
+        actor.coins -= 7;
+        pushLog(g, 'logCoup', { a: actor.name, b: tgt.name });
+        SFX.play('hit');
+        promptLoseCard(g, tgt.id, 'next_turn');
+        return;
+      }
+
+      if (type === 'assassinate') {
+        if (actor.coins < 3) return;
+        actor.coins -= 3;
+      }
+
+      const roleMap = { tax: 'duke', assassinate: 'assassin', steal: 'captain', exchange: 'ambassador', aid: null };
+      const tgt = targetId ? g.players.find(p => p.id === targetId) : null;
+      g.act = { type, actorId, targetId: targetId || null, claimedRole: roleMap[type], passedIds: [], blockerId: null, blockRole: null };
+      g.phase = 'react_action';
+      pushLog(g, 'logClaim', { a: actor.name, act: type, tgt: tgt ? tgt.name : null });
+      SFX.play('coin');
+    }
+
+    function handlePass(g, pid) {
+      if (!canRespond(g, pid)) return;
+      g.act.passedIds.push(pid);
+      const remaining = living(g).filter(p => canRespond(g, p.id));
+      if (remaining.length === 0) {
+        if (g.phase === 'react_action') resolveAction(g);
+        else if (g.phase === 'react_block') {
+          pushLog(g, 'logBlocked', { act: g.act.type });
+          nextTurn(g);
+        }
+      }
+    }
+
+    function handleChallenge(g, challengerId) {
+      if (!canRespond(g, challengerId)) return;
+      const ch = g.players.find(p => p.id === challengerId);
+      if (g.phase === 'react_action' && g.act.claimedRole) {
+        const actor = g.players.find(p => p.id === g.act.actorId);
+        const hasIt = aliveCards(actor).some(c => c.role === g.act.claimedRole);
+        if (hasIt) {
+          swapProvenCard(g, actor, g.act.claimedRole);
+          pushLog(g, 'logChallengeFail', { ch: ch.name, target: actor.name, role: g.act.claimedRole });
+          promptLoseCard(g, ch.id, 'allow_block');
+        } else {
+          if (g.act.type === 'assassinate') actor.coins += 3; // 抓包成功，行動取消，退回費用
+          pushLog(g, 'logChallengeWin', { ch: ch.name, target: actor.name, role: g.act.claimedRole });
+          promptLoseCard(g, actor.id, 'next_turn');
+        }
+      } else if (g.phase === 'react_block' && g.act.blockRole) {
+        const blocker = g.players.find(p => p.id === g.act.blockerId);
+        const hasIt = aliveCards(blocker).some(c => c.role === g.act.blockRole);
+        if (hasIt) {
+          swapProvenCard(g, blocker, g.act.blockRole);
+          pushLog(g, 'logChallengeFail', { ch: ch.name, target: blocker.name, role: g.act.blockRole });
+          promptLoseCard(g, ch.id, 'next_turn');
+        } else {
+          pushLog(g, 'logChallengeWin', { ch: ch.name, target: blocker.name, role: g.act.blockRole });
+          promptLoseCard(g, blocker.id, 'resolve_action');
+        }
+      }
+    }
+
+    function handleBlock(g, blockerId, blockRole) {
+      if (g.phase !== 'react_action' || !canRespond(g, blockerId)) return;
+      const allowed = getBlockRoles(g.act.type);
+      if (!allowed.includes(blockRole)) return;
+      if ((g.act.type === 'assassinate' || g.act.type === 'steal') && g.act.targetId !== blockerId) return;
+      const blocker = g.players.find(p => p.id === blockerId);
+      g.act.blockerId = blockerId;
+      g.act.blockRole = blockRole;
+      g.act.passedIds = [];
+      g.phase = 'react_block';
+      pushLog(g, 'logBlockClaim', { a: blocker.name, role: blockRole });
+      SFX.play('coin');
+    }
+
+    function resolveAction(g) {
+      if (!g.act || checkWinner(g)) return;
+      const a = g.players.find(p => p.id === g.act.actorId);
+      const tgt = g.act.targetId ? g.players.find(p => p.id === g.act.targetId) : null;
+      if (!a || !isAlive(a)) { nextTurn(g); return; }
+
+      if (g.act.type === 'aid') {
+        a.coins += 2; pushLog(g, 'logAid', { a: a.name }); nextTurn(g);
+      } else if (g.act.type === 'tax') {
+        a.coins += 3; pushLog(g, 'logTax', { a: a.name }); nextTurn(g);
+      } else if (g.act.type === 'steal' && tgt && isAlive(tgt)) {
+        const amt = Math.min(2, tgt.coins);
+        tgt.coins -= amt; a.coins += amt;
+        pushLog(g, 'logSteal', { a: a.name, b: tgt.name, n: amt });
+        nextTurn(g);
+      } else if (g.act.type === 'assassinate' && tgt && isAlive(tgt)) {
+        pushLog(g, 'logAssassinate', { a: a.name, b: tgt.name });
+        promptLoseCard(g, tgt.id, 'next_turn');
+      } else if (g.act.type === 'exchange') {
+        const keepCount = aliveCards(a).length;
+        const pool = [...aliveCards(a).map(c => c.role)];
+        for (let i = 0; i < 2 && g.deck.length > 0; i++) pool.push(g.deck.pop());
+        g.phase = 'exchange';
+        g.exchangeCtx = { playerId: a.id, pool, keepCount };
+        app.exchangeKeepIdx = [];
+      } else {
+        nextTurn(g);
+      }
+    }
+
+    function handleFinishExchange(g, pid, keptIndices) {
+      if (g.phase !== 'exchange' || !g.exchangeCtx || g.exchangeCtx.playerId !== pid) return;
+      const { pool, keepCount } = g.exchangeCtx;
+      if (!Array.isArray(keptIndices) || keptIndices.length !== keepCount) return;
+      const p = g.players.find(x => x.id === pid);
+      const kept = keptIndices.map(i => pool[i]);
+      const returned = pool.filter((_, i) => !keptIndices.includes(i));
+      g.deck.push(...returned);
+      g.deck = shuffle(g.deck);
+      let k = 0;
+      p.cards.forEach(c => { if (c.alive) c.role = kept[k++]; });
+      pushLog(g, 'logExchange', { a: p.name });
+      nextTurn(g);
+    }
+
+    // ==================== AI BOTS ====================
+    function scheduleBot() {
+      clearTimeout(app.botTimer);
+      if (app.mode === 'client' || !app.game || app.game.winnerId) return;
+      const g = app.game;
+
+      if (g.phase === 'lose_card' && g.loseCtx) {
+        const p = g.players.find(x => x.id === g.loseCtx.playerId);
+        if (p && p.isBot) {
+          app.botTimer = setTimeout(() => {
+            const idx = p.cards.findIndex(c => c.alive);
+            handleChooseLoseCard(g, p.id, idx);
+            syncAndRender();
+          }, 850);
+        }
+        return;
+      }
+
+      if (g.phase === 'exchange' && g.exchangeCtx) {
+        const p = g.players.find(x => x.id === g.exchangeCtx.playerId);
+        if (p && p.isBot) {
+          app.botTimer = setTimeout(() => {
+            const keep = [];
+            for (let i = 0; i < g.exchangeCtx.keepCount; i++) keep.push(i);
+            handleFinishExchange(g, p.id, keep);
+            syncAndRender();
+          }, 850);
+        }
+        return;
+      }
+
+      if (g.phase === 'react_action' || g.phase === 'react_block') {
+        const botResponder = living(g).find(p => p.isBot && canRespond(g, p.id));
+        if (botResponder) {
+          app.botTimer = setTimeout(() => {
+            // Bot decides whether to block, challenge, or pass
+            if (g.phase === 'react_action') {
+              const blockRoles = getBlockRoles(g.act.type);
+              const canBlockHere = blockRoles.length > 0 && (g.act.type === 'aid' || g.act.targetId === botResponder.id);
+              const realBlock = blockRoles.find(r => aliveCards(botResponder).some(c => c.role === r));
+              if (canBlockHere && (realBlock || Math.random() < 0.16)) {
+                handleBlock(g, botResponder.id, realBlock || blockRoles[0]);
+              } else if (g.act.claimedRole && Math.random() < 0.14) {
+                handleChallenge(g, botResponder.id);
+              } else {
+                handlePass(g, botResponder.id);
+              }
+            } else {
+              if (Math.random() < 0.22) handleChallenge(g, botResponder.id);
+              else handlePass(g, botResponder.id);
+            }
+            syncAndRender();
+          }, 700);
+        }
+        return;
+      }
+
+      if (g.phase === 'action') {
+        const cur = g.players[g.turnIdx];
+        if (cur && cur.isBot) {
+          app.botTimer = setTimeout(() => {
+            const others = living(g).filter(p => p.id !== cur.id);
+            const rich = others.slice().sort((a, b) => b.coins - a.coins)[0];
+            if (cur.coins >= 7 && rich) {
+              handleDeclareAction(g, cur.id, 'coup', rich.id);
+            } else if (cur.coins >= 3 && (aliveCards(cur).some(c => c.role === 'assassin') || Math.random() < 0.25) && rich) {
+              handleDeclareAction(g, cur.id, 'assassinate', rich.id);
+            } else if (aliveCards(cur).some(c => c.role === 'duke') || Math.random() < 0.35) {
+              handleDeclareAction(g, cur.id, 'tax', null);
+            } else if (rich && rich.coins >= 2 && (aliveCards(cur).some(c => c.role === 'captain') || Math.random() < 0.25)) {
+              handleDeclareAction(g, cur.id, 'steal', rich.id);
+            } else if (Math.random() < 0.45) {
+              handleDeclareAction(g, cur.id, 'aid', null);
+            } else {
+              handleDeclareAction(g, cur.id, 'income', null);
+            }
+            syncAndRender();
+          }, 1050);
+        }
+      }
+    }
+
+    // ==================== PEERJS MULTIPLAYER ====================
+    const ROOM_PREFIX = 'coup-mobile-v1-';
+    function makeRoomCode() {
+      const c = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let o = ''; for (let i = 0; i < 4; i++) o += c[Math.floor(Math.random() * c.length)]; return o;
+    }
+
+    function sanitizeState(g, vid) {
+      return {
+        deckCount: g.deck.length, turnIdx: g.turnIdx, winnerId: g.winnerId, logs: g.logs,
+        phase: g.phase, act: g.act, loseCtx: g.loseCtx,
+        exchangeCtx: (g.exchangeCtx && g.exchangeCtx.playerId === vid) ? g.exchangeCtx : null,
+        players: g.players.map(p => ({
+          id: p.id, name: p.name, isBot: p.isBot, coins: p.coins,
+          cards: p.cards.map(c => ({
+            alive: c.alive,
+            role: (!c.alive || p.id === vid || g.winnerId) ? c.role : 'hidden'
+          }))
+        }))
+      };
+    }
+
+    function broadcastLobby() {
+      if (app.mode !== 'host') return;
+      Object.values(app.clientConns).forEach(c => { try { if (c.open) c.send({ type: 'LOBBY', players: app.lobbyPlayers, roomCode: app.roomCode }); } catch (e) {} });
+    }
+    function broadcastGame() {
+      if (app.mode !== 'host' || !app.game) return;
+      Object.entries(app.clientConns).forEach(([pid, c]) => { try { if (c.open) c.send({ type: 'STATE', state: sanitizeState(app.game, pid) }); } catch (e) {} });
+    }
+    function syncAndRender() { if (app.mode === 'host') broadcastGame(); render(); scheduleBot(); }
+
+    function startHostRoom() {
+      const name = getPlayerName();
+      if (typeof Peer === 'undefined') { showToast(t('connFailed')); return; }
+      cleanupPeer();
+      app.mode = 'host'; app.roomCode = makeRoomCode(); app.myPlayerId = 'host';
+      app.lobbyPlayers = [{ id: 'host', name, isHost: true, isBot: false }];
+      app.statusMsg = t('connecting'); app.screen = 'lobby'; render();
+      try {
+        app.peer = new Peer(ROOM_PREFIX + app.roomCode);
+        app.peer.on('open', () => { app.statusMsg = ''; render(); });
+        app.peer.on('connection', conn => {
+          conn.on('data', msg => {
+            if (!msg || !msg.type) return;
+            if (msg.type === 'JOIN') {
+              if (app.screen === 'game' || app.lobbyPlayers.length >= 6) { conn.send({ type: 'ERROR', msg: 'Room full or started' }); return; }
+              const pid = 'p_' + Math.random().toString(36).slice(2, 7);
+              app.clientConns[pid] = conn; conn._pid = pid;
+              app.lobbyPlayers.push({ id: pid, name: (msg.name || 'Player').slice(0, 14), isHost: false, isBot: false });
+              conn.send({ type: 'WELCOME', playerId: pid, roomCode: app.roomCode, players: app.lobbyPlayers });
+              broadcastLobby(); render();
+            } else if (msg.type === 'ACTION' && app.game) {
+              applyRemoteAction(conn._pid, msg);
+              syncAndRender();
+            }
+          });
+          conn.on('close', () => {
+            if (conn._pid) {
+              delete app.clientConns[conn._pid];
+              if (app.screen === 'lobby') { app.lobbyPlayers = app.lobbyPlayers.filter(p => p.id !== conn._pid); broadcastLobby(); render(); }
+              else if (app.game) {
+                const gone = app.game.players.find(p => p.id === conn._pid);
+                if (gone) { gone.isBot = true; syncAndRender(); }
+              }
+            }
+          });
+        });
+        app.peer.on('error', () => { app.statusMsg = t('connFailed'); render(); });
+      } catch (e) { app.statusMsg = t('connFailed'); render(); }
+    }
+
+    function joinOnlineRoom(codeIn) {
+      const code = (codeIn || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (code.length < 4) { showToast(t('joinPlaceholder')); return; }
+      if (typeof Peer === 'undefined') { showToast(t('connFailed')); return; }
+      const name = getPlayerName();
+      cleanupPeer();
+      app.mode = 'client'; app.roomCode = code; app.statusMsg = t('connecting'); app.screen = 'lobby'; app.lobbyPlayers = []; render();
+      try {
+        app.peer = new Peer();
+        app.peer.on('open', () => {
+          const conn = app.peer.connect(ROOM_PREFIX + code, { reliable: true });
+          app.hostConn = conn;
+          conn.on('open', () => conn.send({ type: 'JOIN', name }));
+          conn.on('data', msg => {
+            if (!msg || !msg.type) return;
+            if (msg.type === 'WELCOME') { app.myPlayerId = msg.playerId; app.lobbyPlayers = msg.players; app.statusMsg = ''; render(); }
+            else if (msg.type === 'LOBBY') { app.lobbyPlayers = msg.players; render(); }
+            else if (msg.type === 'STATE') { app.game = msg.state; app.screen = 'game'; app.pendingTargetAct = null; render(); }
+            else if (msg.type === 'ERROR') { showToast(msg.msg); cleanupPeer(); app.screen = 'home'; render(); }
+          });
+          conn.on('close', () => { showToast(t('hostLeft')); cleanupPeer(); app.screen = 'home'; render(); });
+          conn.on('error', () => { app.statusMsg = t('connFailed'); render(); });
+        });
+        app.peer.on('error', () => { app.statusMsg = t('connFailed'); render(); });
+      } catch (e) { app.statusMsg = t('connFailed'); render(); }
+    }
+
+    function cleanupPeer() {
+      clearTimeout(app.botTimer);
+      try { if (app.hostConn) app.hostConn.close(); } catch (e) {}
+      Object.values(app.clientConns).forEach(c => { try { c.close(); } catch (e) {} });
+      try { if (app.peer) app.peer.destroy(); } catch (e) {}
+      app.peer = null; app.hostConn = null; app.clientConns = {}; app.statusMsg = '';
+    }
+
+    function getPlayerName() { return (app.playerName || '').trim() || (app.lang === 'tc' ? '玩家 1' : 'Player 1'); }
+
+    function applyRemoteAction(pid, msg) {
+      if (msg.action === 'DECLARE') handleDeclareAction(app.game, pid, msg.actType, msg.targetId);
+      else if (msg.action === 'PASS') handlePass(app.game, pid);
+      else if (msg.action === 'CHALLENGE') handleChallenge(app.game, pid);
+      else if (msg.action === 'BLOCK') handleBlock(app.game, pid, msg.role);
+      else if (msg.action === 'LOSE') handleChooseLoseCard(app.game, pid, msg.cardIdx);
+      else if (msg.action === 'EXCHANGE') handleFinishExchange(app.game, pid, msg.kept);
+    }
+
+    function sendAction(payload) {
+      if (app.mode === 'client') {
+        app.hostConn.send({ type: 'ACTION', ...payload });
+        app.pendingTargetAct = null;
+        app.exchangeKeepIdx = [];
+        render();
+        return;
+      }
+      applyRemoteAction(app.myPlayerId, payload);
+      app.pendingTargetAct = null;
+      syncAndRender();
+    }
+
+    // ==================== RENDER ====================
+    function render() {
+      document.title = t('appTitle');
+      document.getElementById('topTitle').textContent = '👑 ' + t('appTitle');
+      document.getElementById('btnLang').textContent = t('langBtn');
+      document.getElementById('btnFont').textContent = app.fontXL ? t('fontXL') : t('fontNormal');
+      document.getElementById('btnSound').textContent = SFX.enabled ? '🔊' : '🔇';
+      document.getElementById('btnSound').classList.toggle('active', SFX.enabled);
+      document.body.classList.toggle('font-xl', app.fontXL);
+
+      const main = document.getElementById('mainView');
+      if (app.screen === 'home') renderHome(main);
+      else if (app.screen === 'lobby') renderLobby(main);
+      else renderGame(main);
+    }
+
+    function renderHome(main) {
+      const urlRoom = new URLSearchParams(window.location.search).get('room') || '';
+      main.innerHTML = `
+        <section class="panel hero-box">
+          <h1>${t('appTitle')}</h1>
+          <p>${t('appSub')}</p>
+          <div class="role-strip">
+            ${ROLES.map(r => `<div class="role-mini ${r.cls}">${r.icon}<br>${app.lang === 'tc' ? r.tc : r.en}</div>`).join('')}
+          </div>
+        </section>
+
+        <section class="panel">
+          <label class="field-label" for="inpName">${t('yourName')}</label>
+          <input type="text" id="inpName" class="text-input" maxlength="14" value="${escapeHtml(app.playerName)}" placeholder="${t('namePlaceholder')}">
+        </section>
+
+        <section class="panel">
+          <h3>${t('onlineTitle')}</h3>
+          <button type="button" class="btn btn-primary" id="btnCreateRoom">${t('createRoom')}</button>
+          <div class="divider"></div>
+          <label class="field-label" for="inpRoomCode">${t('joinRoomLabel')}</label>
+          <div class="btn-row">
+            <input type="text" id="inpRoomCode" class="text-input" maxlength="6" value="${escapeHtml(urlRoom)}" placeholder="${t('joinPlaceholder')}" style="text-transform:uppercase;">
+            <button type="button" class="btn btn-gold" id="btnJoinRoom">${t('joinRoom')}</button>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h3>${t('soloTitle')}</h3>
+          <p style="margin-bottom:12px;">${t('soloDesc')}</p>
+          <div class="count-row" id="soloCountRow">
+            ${[3, 4, 5, 6].map(n => `
+              <button type="button" class="count-pill ${app.soloCount === n ? 'selected' : ''}" data-count="${n}">
+                ${n}${t('playersUnit')}${n === 5 ? ' ★' : ''}
+              </button>
+            `).join('')}
+          </div>
+          <button type="button" class="btn btn-green" id="btnStartSolo">${t('startSolo')}（${app.soloCount}${t('playersUnit')}）</button>
+        </section>
+      `;
+
+      document.getElementById('inpName').addEventListener('input', e => {
+        app.playerName = e.target.value;
+        try { localStorage.setItem('coup_name', app.playerName); } catch (err) {}
+      });
+      document.getElementById('btnCreateRoom').addEventListener('click', startHostRoom);
+      document.getElementById('btnJoinRoom').addEventListener('click', () => joinOnlineRoom(document.getElementById('inpRoomCode').value));
+      document.querySelectorAll('#soloCountRow .count-pill').forEach(b => b.addEventListener('click', () => { app.soloCount = Number(b.dataset.count); render(); }));
+      document.getElementById('btnStartSolo').addEventListener('click', () => {
+        app.mode = 'solo'; app.myPlayerId = 'p0';
+        const pool = I18N[app.lang].botNames;
+        const specs = [{ id: 'p0', name: getPlayerName(), isBot: false }];
+        for (let i = 1; i < app.soloCount; i++) specs.push({ id: 'bot' + i, name: pool[(i - 1) % pool.length], isBot: true });
+        startNewMatch(specs);
+      });
+    }
+
+    function renderLobby(main) {
+      const inviteUrl = window.location.origin + window.location.pathname + '?room=' + app.roomCode;
+      const isHost = app.mode === 'host';
+      const canStart = app.lobbyPlayers.length >= 3;
+      main.innerHTML = `
+        <section class="panel">
+          <h2>${t('lobbyTitle')}</h2>
+          <div class="room-code-box">
+            <div style="font-size:var(--fs-xs);color:#CBD5E1;">${t('roomCodeLabel')}</div>
+            <div class="room-code-val">${app.roomCode}</div>
+          </div>
+          ${app.statusMsg ? `<div class="info-note" style="margin-bottom:12px;">${escapeHtml(app.statusMsg)}</div>` : ''}
+          <div class="btn-row" style="margin-bottom:14px;">
+            <button type="button" class="btn btn-primary" id="btnCopyLink">${t('copyLink')}</button>
+            <button type="button" class="btn btn-outline" id="btnCopyCode">${t('copyCode')}</button>
+          </div>
+          <div>
+            ${app.lobbyPlayers.map((p, idx) => `
+              <div class="lobby-player">
+                <span>${idx + 1}. ${escapeHtml(p.name)}</span>
+                <span class="badge">${p.isHost ? t('hostTag') : (p.id === app.myPlayerId ? t('youTag') : '')}</span>
+              </div>
+            `).join('')}
+          </div>
+          <div class="divider"></div>
+          ${isHost ? `
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              ${!canStart ? `<p style="font-size:var(--fs-sm);">${t('needPlayers')}</p>` : ''}
+              <button type="button" class="btn btn-green" id="btnHostStart" ${canStart ? '' : 'disabled'}>${t('startOnline')}（${app.lobbyPlayers.length}${t('playersUnit')}）</button>
+              ${app.lobbyPlayers.length < 5 ? `<button type="button" class="btn btn-gold" id="btnHostFill">${t('fillBots')}</button>` : ''}
+            </div>
+          ` : `<div class="info-note">${t('waitingHost')}</div>`}
+          <div style="margin-top:12px;">
+            <button type="button" class="btn btn-outline" id="btnLeaveLobby">${t('leaveRoom')}</button>
+          </div>
+        </section>
+      `;
+      document.getElementById('btnCopyLink').addEventListener('click', () => copyText(inviteUrl));
+      document.getElementById('btnCopyCode').addEventListener('click', () => copyText(app.roomCode));
+      document.getElementById('btnLeaveLobby').addEventListener('click', () => { cleanupPeer(); app.screen = 'home'; render(); });
+      if (isHost) {
+        const sBtn = document.getElementById('btnHostStart');
+        if (sBtn) sBtn.addEventListener('click', () => { if (app.lobbyPlayers.length >= 3) startNewMatch(app.lobbyPlayers); });
+        const fBtn = document.getElementById('btnHostFill');
+        if (fBtn) fBtn.addEventListener('click', () => {
+          const specs = app.lobbyPlayers.slice(); const pool = I18N[app.lang].botNames; let i = 0;
+          while (specs.length < 5) { specs.push({ id: 'bot_' + i, name: pool[i % pool.length], isBot: true }); i++; }
+          startNewMatch(specs);
+        });
+      }
+    }
+
+    function renderGame(main) {
+      const g = app.game;
+      const me = g.players.find(p => p.id === app.myPlayerId);
+      const cur = g.players[g.turnIdx];
+      const deckN = typeof g.deckCount === 'number' ? g.deckCount : g.deck.length;
+      const isMyTurn = g.phase === 'action' && cur && cur.id === me.id && isAlive(me);
+      const needReact = (g.phase === 'react_action' || g.phase === 'react_block') && canRespond(g, me.id);
+      const needLose = g.phase === 'lose_card' && g.loseCtx && g.loseCtx.playerId === me.id;
+      const needExchange = g.phase === 'exchange' && g.exchangeCtx && g.exchangeCtx.playerId === me.id;
+
+      let bannerClass = 'other-turn';
+      let bannerText = t('waitingOther', cur ? cur.name : '');
+      if (needReact || needLose) { bannerClass = 'urgent-turn'; bannerText = needLose ? t('losePrompt') : t('reactPrompt'); }
+      else if (needExchange) { bannerClass = 'my-turn'; bannerText = t('exchangePrompt'); }
+      else if (isMyTurn) { bannerClass = 'my-turn'; bannerText = t('yourTurn'); }
+
+      let centerHtml = '';
+
+      if (g.winnerId) {
+        const w = g.players.find(p => p.id === g.winnerId);
+        centerHtml = `
+          <section class="urgent-box" style="border-color:var(--green);background:var(--green-soft);text-align:center;">
+            <h2>${t('gameOverTitle')}</h2>
+            <p style="font-size:var(--fs-lg);font-weight:900;color:#14532D;">${escapeHtml(t('winnerBanner', w ? w.name : ''))}</p>
+            <div style="display:flex;flex-direction:column;gap:10px;margin-top:14px;">
+              ${app.mode !== 'client' ? `<button type="button" class="btn btn-green" id="btnPlayAgain">${t('playAgain')}</button>` : ''}
+              <button type="button" class="btn btn-outline" id="btnGoHome">${t('backHome')}</button>
+            </div>
+          </section>
+        `;
+      } else if (needLose) {
+        centerHtml = `
+          <section class="urgent-box">
+            <h3>${t('losePrompt')}</h3>
+            <div style="display:flex;flex-direction:column;gap:10px;margin-top:12px;">
+              ${me.cards.map((c, idx) => c.alive ? `
+                <button type="button" class="btn btn-red" data-lose-idx="${idx}">💀 ${roleName(c.role)}</button>
+              ` : '').join('')}
+            </div>
+          </section>
+        `;
+      } else if (needExchange) {
+        const { pool, keepCount } = g.exchangeCtx;
+        centerHtml = `
+          <section class="panel" style="border-color:var(--green);border-width:3px;">
+            <h3>${t('exchangePrompt')}（${app.exchangeKeepIdx.length}/${keepCount}）</h3>
+            <div style="display:flex;flex-direction:column;gap:8px;margin:12px 0;">
+              ${pool.map((rid, idx) => {
+                const picked = app.exchangeKeepIdx.includes(idx);
+                return `
+                  <button type="button" class="btn ${picked ? 'btn-green' : 'btn-outline'}" data-ex-idx="${idx}">
+                    ${picked ? '✓ ' : ''}${roleName(rid)}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            <button type="button" class="btn btn-primary" id="btnConfirmEx" ${app.exchangeKeepIdx.length === keepCount ? '' : 'disabled'}>
+              ${t('confirmKeep', keepCount)}
+            </button>
+          </section>
+        `;
+      } else if (needReact) {
+        const actor = g.players.find(p => p.id === g.act.actorId);
+        const tgt = g.act.targetId ? g.players.find(p => p.id === g.act.targetId) : null;
+        const blocker = g.act.blockerId ? g.players.find(p => p.id === g.act.blockerId) : null;
+        const desc = g.phase === 'react_action'
+          ? t('reactActionDesc', actor.name, actLabel(g.act.type), tgt ? tgt.name : null)
+          : t('reactBlockDesc', blocker.name, roleName(g.act.blockRole));
+        const blockRoles = g.phase === 'react_action'
+          ? getBlockRoles(g.act.type).filter(() => g.act.type === 'aid' || g.act.targetId === me.id)
+          : [];
+        const canChallenge = (g.phase === 'react_action' && !!g.act.claimedRole) || g.phase === 'react_block';
+
+        centerHtml = `
+          <section class="urgent-box">
+            <h3 style="color:#7F1D1D;">${escapeHtml(desc)}</h3>
+            <div style="display:flex;flex-direction:column;gap:10px;margin-top:14px;">
+              <button type="button" class="btn btn-green" id="btnPass">✓ ${t('btnPass')}</button>
+              ${canChallenge ? `<button type="button" class="btn btn-red" id="btnChallenge">🚨 ${t('btnChallenge')}</button>` : ''}
+              ${blockRoles.map(r => `<button type="button" class="btn btn-purple" data-block-role="${r}">🛡 ${t('btnBlockWith', roleName(r))}</button>`).join('')}
+            </div>
+          </section>
+        `;
+      } else if (g.phase === 'react_action' || g.phase === 'react_block') {
+        centerHtml = `<div class="info-note">${t('waitingResponses')}</div>`;
+      } else if (isMyTurn) {
+        if (app.pendingTargetAct) {
+          const others = living(g).filter(p => p.id !== me.id);
+          centerHtml = `
+            <section class="panel" style="border-color:var(--primary);border-width:3px;">
+              <h3>${t('pickTargetTitle', actLabel(app.pendingTargetAct))}</h3>
+              <div style="display:flex;flex-direction:column;gap:10px;margin:12px 0;">
+                ${others.map(p => `
+                  <button type="button" class="btn btn-primary" data-act-tgt="${p.id}">
+                    ${escapeHtml(p.name)}（${t('coins', p.coins)}）
+                  </button>
+                `).join('')}
+              </div>
+              <button type="button" class="btn btn-outline" id="btnCancelTgt">${t('cancel')}</button>
+            </section>
+          `;
+        } else {
+          const mustCoup = me.coins >= 10;
+          const actions = [
+            { id: 'coup', needTgt: true, disabled: me.coins < 7, hi: mustCoup },
+            { id: 'income', needTgt: false, disabled: mustCoup },
+            { id: 'aid', needTgt: false, disabled: mustCoup },
+            { id: 'tax', needTgt: false, disabled: mustCoup },
+            { id: 'assassinate', needTgt: true, disabled: mustCoup || me.coins < 3 },
+            { id: 'steal', needTgt: true, disabled: mustCoup },
+            { id: 'exchange', needTgt: false, disabled: mustCoup }
+          ];
+          centerHtml = `
+            <section class="panel" style="border-color:var(--green);border-width:2.5px;">
+              ${mustCoup ? `<div class="info-note" style="background:var(--red-soft);color:#7F1D1D;border-color:var(--red);margin-bottom:12px;">${t('mustCoupNote')}</div>` : ''}
+              <h3>${t('chooseAction')}</h3>
+              <div class="action-list">
+                ${actions.map(a => `
+                  <button type="button" class="act-btn ${a.hi ? 'must-coup' : ''}" data-act="${a.id}" data-need-tgt="${a.needTgt ? '1' : '0'}" ${a.disabled ? 'disabled' : ''}>
+                    <div>
+                      <div class="act-title">${t('act_' + a.id)}</div>
+                      <div class="act-sub">${t('sub_' + a.id)}</div>
+                    </div>
+                  </button>
+                `).join('')}
+              </div>
+            </section>
+          `;
+        }
+      }
+
+      main.innerHTML = `
+        <div class="turn-banner ${bannerClass}">
+          <span>${escapeHtml(bannerText)}</span>
+          <span class="badge">${t('deckLeft', deckN)}</span>
+        </div>
+
+        <!-- My Private Influence Cards -->
+        <section class="panel" style="border-color:var(--primary);">
+          <div class="player-head">
+            <strong>${t('yourCards')}</strong>
+            <span class="badge badge-coin">${t('coins', me.coins)}</span>
+          </div>
+          <div class="influence-row">
+            ${me.cards.map(c => {
+              const r = roleObj(c.role);
+              return `<div class="inf-card ${c.alive ? r.cls : 'lost'}">${roleName(c.role)}</div>`;
+            }).join('')}
+          </div>
+        </section>
+
+        ${centerHtml}
+
+        <!-- Latest Log -->
+        <section class="log-strip">
+          <div class="log-strip-head">
+            <span>📜 ${t('latestLog')}</span>
+            <button type="button" class="icon-btn" id="btnFullLog" style="min-height:32px;padding:4px 10px;font-size:13px;">${t('viewAllLog')}</button>
+          </div>
+          ${g.logs.slice(0, 2).map(l => `<div style="margin:4px 0;">• ${escapeHtml(formatLog(l))}</div>`).join('')}
+        </section>
+
+        <!-- All Players Table -->
+        <section class="players-stack">
+          ${g.players.filter(p => p.id !== me.id).map(p => `
+            <div class="player-card ${cur && cur.id === p.id && isAlive(p) ? 'active' : ''} ${isAlive(p) ? '' : 'dead'}">
+              <div class="player-head">
+                <strong>${escapeHtml(p.name)}</strong>
+                <span class="badge badge-coin">${t('coins', p.coins)}</span>
+              </div>
+              <div class="influence-row">
+                ${p.cards.map(c => c.alive
+                  ? `<div class="inf-card facedown">🂠 ${t('hiddenCard')}</div>`
+                  : `<div class="inf-card lost">${roleName(c.role)}</div>`
+                ).join('')}
+              </div>
+            </div>
+          `).join('')}
+        </section>
+
+        <button type="button" class="btn btn-outline" id="btnBackHome">${t('backHome')}</button>
+      `;
+
+      // Wire events
+      document.getElementById('btnFullLog').addEventListener('click', () => {
+        openModal(t('fullLogTitle'), `
+          <div style="display:flex;flex-direction:column;gap:8px;font-size:var(--fs-sm);">
+            ${g.logs.map(l => `<div>• ${escapeHtml(formatLog(l))}</div>`).join('')}
+          </div>
+          <div class="modal-actions"><button type="button" class="btn btn-primary" id="btnCloseM">${t('close')}</button></div>
+        `);
+        document.getElementById('btnCloseM').addEventListener('click', closeModal);
+      });
+      const bHome = document.getElementById('btnBackHome');
+      if (bHome) bHome.addEventListener('click', () => { cleanupPeer(); app.game = null; app.screen = 'home'; render(); });
+      const bGoHome = document.getElementById('btnGoHome');
+      if (bGoHome) bGoHome.addEventListener('click', () => { cleanupPeer(); app.game = null; app.screen = 'home'; render(); });
+      const bAgain = document.getElementById('btnPlayAgain');
+      if (bAgain) bAgain.addEventListener('click', () => startNewMatch(g.players.map(p => ({ id: p.id, name: p.name, isBot: p.isBot }))));
+
+      // Action declaration
+      document.querySelectorAll('[data-act]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const actType = btn.dataset.act;
+          if (btn.dataset.needTgt === '1') { app.pendingTargetAct = actType; render(); }
+          else sendAction({ action: 'DECLARE', actType, targetId: null });
+        });
+      });
+      document.querySelectorAll('[data-act-tgt]').forEach(btn => {
+        btn.addEventListener('click', () => sendAction({ action: 'DECLARE', actType: app.pendingTargetAct, targetId: btn.dataset.actTgt }));
+      });
+      const bCancel = document.getElementById('btnCancelTgt');
+      if (bCancel) bCancel.addEventListener('click', () => { app.pendingTargetAct = null; render(); });
+
+      // Reactions
+      const bPass = document.getElementById('btnPass');
+      if (bPass) bPass.addEventListener('click', () => sendAction({ action: 'PASS' }));
+      const bChal = document.getElementById('btnChallenge');
+      if (bChal) bChal.addEventListener('click', () => sendAction({ action: 'CHALLENGE' }));
+      document.querySelectorAll('[data-block-role]').forEach(btn => {
+        btn.addEventListener('click', () => sendAction({ action: 'BLOCK', role: btn.dataset.blockRole }));
+      });
+
+      // Lose card
+      document.querySelectorAll('[data-lose-idx]').forEach(btn => {
+        btn.addEventListener('click', () => sendAction({ action: 'LOSE', cardIdx: Number(btn.dataset.loseIdx) }));
+      });
+
+      // Exchange
+      document.querySelectorAll('[data-ex-idx]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.exIdx);
+          const pos = app.exchangeKeepIdx.indexOf(idx);
+          if (pos !== -1) app.exchangeKeepIdx.splice(pos, 1);
+          else if (app.exchangeKeepIdx.length < g.exchangeCtx.keepCount) app.exchangeKeepIdx.push(idx);
+          render();
+        });
+      });
+      const bEx = document.getElementById('btnConfirmEx');
+      if (bEx) bEx.addEventListener('click', () => sendAction({ action: 'EXCHANGE', kept: app.exchangeKeepIdx.slice() }));
+    }
+
+    function openModal(title, html) {
+      document.getElementById('modalBox').innerHTML = `<h2>${escapeHtml(title)}</h2>${html}`;
+      document.getElementById('modalBackdrop').classList.remove('hidden');
+    }
+    function closeModal() { document.getElementById('modalBackdrop').classList.add('hidden'); }
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    document.getElementById('btnLang').addEventListener('click', () => {
+      app.lang = app.lang === 'tc' ? 'en' : 'tc';
+      try { localStorage.setItem('coup_lang', app.lang); } catch (e) {}
+      render();
+    });
+    document.getElementById('btnFont').addEventListener('click', () => {
+      app.fontXL = !app.fontXL;
+      try { localStorage.setItem('coup_fontxl', app.fontXL ? '1' : '0'); } catch (e) {}
+      render();
+    });
+    document.getElementById('btnSound').addEventListener('click', () => {
+      SFX.enabled = !SFX.enabled; if (SFX.enabled) SFX.play('coin'); render();
+    });
+    document.getElementById('btnRules').addEventListener('click', () => {
+      openModal(t('rulesTitle'), `
+        <div style="font-size:var(--fs-sm);line-height:1.65;">${t('rulesHtml')}</div>
+        <div class="modal-actions"><button type="button" class="btn btn-primary" id="btnCloseR">${t('close')}</button></div>
+      `);
+      document.getElementById('btnCloseR').addEventListener('click', closeModal);
+    });
+
+    // 關閉分頁時通知對方，讓電腦盡快接手
+    window.addEventListener('pagehide', cleanupPeer);
+
+    window.addEventListener('load', () => {
+      try {
+        app.playerName = localStorage.getItem('coup_name') || '';
+        const l = localStorage.getItem('coup_lang');
+        if (l === 'en' || l === 'tc') app.lang = l;
+        if (localStorage.getItem('coup_fontxl') === '1') app.fontXL = true;
+      } catch (e) {}
+      render();
+    });
+  </script>
+</body>
+</html>
