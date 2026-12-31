@@ -527,6 +527,9 @@
         deckLeft: (n) => `牌庫 ${n}`,
         hiddenCard: '暗牌',
         yourCards: '你的暗牌（只有你看到）',
+        guideBtn: '📖 角色與行動說明',
+        guideRoles: '角色功能',
+        guideActions: '可以做的行動',
         mustCoupNote: '你已有 10 元以上，本回合必須發動「政變（7 元）」！',
         chooseAction: '選擇本回合行動（可吹牛宣稱任何角色！）',
         pickTargetTitle: (act) => `選擇「${act}」的目標玩家`,
@@ -631,6 +634,9 @@
         deckLeft: (n) => `Deck ${n}`,
         hiddenCard: 'Hidden',
         yourCards: 'Your Influence Cards (Private)',
+        guideBtn: '📖 Role & Action Guide',
+        guideRoles: 'Roles',
+        guideActions: 'Actions',
         mustCoupNote: 'You have 10+ coins — you MUST launch a Coup (7 coins)!',
         chooseAction: 'Choose Your Action (You may bluff any role!)',
         pickTargetTitle: (act) => `Pick Target for "${act}"`,
@@ -1387,6 +1393,23 @@
       }
     }
 
+    // 角色和行動的完整說明，遊戲中隨時可以查看。
+    function openGuide() {
+      const item = (name, desc) => `<p><strong>${name}</strong><br>${desc}</p>`;
+      const actions = ['income', 'aid', 'coup', 'tax', 'assassinate', 'steal', 'exchange'];
+      openModal(t('guideBtn'), `
+        <div style="font-size:var(--fs-sm);line-height:1.6;">
+          <h3>${t('guideRoles')}</h3>
+          ${ROLES.map(r => item(roleName(r.id), app.lang === 'tc' ? r.descTc : r.descEn)).join('')}
+          <div class="divider"></div>
+          <h3>${t('guideActions')}</h3>
+          ${actions.map(a => item(t('act_' + a), t('sub_' + a))).join('')}
+        </div>
+        <div class="modal-actions" style="position:sticky;bottom:0;background:#fff;padding-top:8px;"><button type="button" class="btn btn-primary" id="btnCloseGuide">${t('close')}</button></div>
+      `);
+      document.getElementById('btnCloseGuide').addEventListener('click', closeModal);
+    }
+
     function renderGame(main) {
       const g = app.game;
       const me = g.players.find(p => p.id === app.myPlayerId);
@@ -1533,10 +1556,12 @@
           <div class="influence-row">
             ${me.cards.map(c => {
               const r = roleObj(c.role);
-              return `<div class="inf-card ${c.alive ? r.cls : 'lost'}">${roleName(c.role)}</div>`;
+              return `<div class="inf-card ${c.alive ? r.cls : 'lost'}">${roleName(c.role)}<div style="font-weight:500;margin-top:4px;">${app.lang === 'tc' ? r.descTc : r.descEn}</div></div>`;
             }).join('')}
           </div>
         </section>
+
+        <button type="button" class="btn btn-outline" id="btnGuide">${t('guideBtn')}</button>
 
         ${centerHtml}
 
@@ -1571,6 +1596,7 @@
       `;
 
       // Wire events
+      document.getElementById('btnGuide').addEventListener('click', openGuide);
       document.getElementById('btnFullLog').addEventListener('click', () => {
         openModal(t('fullLogTitle'), `
           <div style="display:flex;flex-direction:column;gap:8px;font-size:var(--fs-sm);">
