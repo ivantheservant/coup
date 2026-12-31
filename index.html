@@ -927,7 +927,7 @@
       deck = shuffle(deck);
 
       const players = specs.map(s => ({
-        id: s.id, name: s.name, isBot: !!s.isBot, coins: 2,
+        id: s.id, name: s.name, isBot: !!s.isBot, left: !!s.left, coins: 2,
         cards: [
           { role: deck.pop(), alive: true },
           { role: deck.pop(), alive: true }
@@ -1264,6 +1264,7 @@
     // ==================== PEERJS MULTIPLAYER ====================
     const ROOM_PREFIX = 'coup-mobile-v1-';
     function makeRoomCode() {
+      if (app.forcedCode) { const code = app.forcedCode; app.forcedCode = ''; return code; }
       const c = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
       let o = ''; for (let i = 0; i < 4; i++) o += c[Math.floor(Math.random() * c.length)]; return o;
     }
@@ -1307,6 +1308,7 @@
           conn.on('data', msg => {
             if (!msg || !msg.type) return;
             if (msg.type === 'JOIN') {
+              if (app.screen === 'game' && rejoinSeat(conn, msg)) return;
               if (app.screen === 'game' || app.lobbyPlayers.length >= 6) { conn.send({ type: 'ERROR', msg: 'Room full or started' }); return; }
               const pid = 'p_' + Math.random().toString(36).slice(2, 7);
               app.clientConns[pid] = conn; conn._pid = pid;
@@ -1324,13 +1326,38 @@
               if (app.screen === 'lobby') { app.lobbyPlayers = app.lobbyPlayers.filter(p => p.id !== conn._pid); broadcastLobby(); render(); }
               else if (app.game) {
                 const gone = app.game.players.find(p => p.id === conn._pid);
-                if (gone) { gone.isBot = true; syncAndRender(); }
+                if (gone) { gone.isBot = true; gone.left = true; syncAndRender(); }
               }
             }
           });
         });
         app.peer.on('error', () => { app.statusMsg = t('connFailed'); render(); });
       } catch (e) { app.statusMsg = t('connFailed'); render(); }
+    }
+
+    // 房主：讓中途離開的玩家接回座位。先核對裝置上的記錄，再核對名稱。
+    function rejoinSeat(conn, msg) {
+      const name = (msg.name || '').slice(0, 14);
+      const seat = app.game.players.find(p => p.id === msg.seat && p.id !== 'host')
+        || app.game.players.find(p => p.left && name && p.name === name);
+      if (!seat) return false;
+      const old = app.clientConns[seat.id];
+      if (old && old !== conn) { old._pid = null; old.close(); }
+      app.clientConns[seat.id] = conn;
+      conn._pid = seat.id;
+      seat.isBot = false;
+      seat.left = false;
+      conn.send({ type: 'WELCOME', playerId: seat.id, roomCode: app.roomCode, players: app.lobbyPlayers });
+      syncAndRender();
+      return true;
+    }
+
+    // 加入者：這部裝置在該房間原有的座位
+    function savedSeat(code) {
+      try {
+        const s = JSON.parse(localStorage.getItem('coup_seat'));
+        return s && s.room === code ? s.pid : null;
+      } catch (e) { return null; }
     }
 
     function joinOnlineRoom(codeIn) {
@@ -1345,10 +1372,10 @@
         app.peer.on('open', () => {
           const conn = app.peer.connect(ROOM_PREFIX + code, { reliable: true });
           app.hostConn = conn;
-          conn.on('open', () => conn.send({ type: 'JOIN', name }));
+          conn.on('open', () => conn.send({ type: 'JOIN', name, seat: savedSeat(code) }));
           conn.on('data', msg => {
             if (!msg || !msg.type) return;
-            if (msg.type === 'WELCOME') { app.myPlayerId = msg.playerId; app.lobbyPlayers = msg.players; app.statusMsg = ''; render(); }
+            if (msg.type === 'WELCOME') { app.myPlayerId = msg.playerId; try { localStorage.setItem('coup_seat', JSON.stringify({ room: code, pid: msg.playerId })); } catch (e) {} app.lobbyPlayers = msg.players; app.statusMsg = ''; render(); }
             else if (msg.type === 'LOBBY') { app.lobbyPlayers = msg.players; render(); }
             else if (msg.type === 'STATE') { app.game = msg.state; app.screen = 'game'; app.pendingTargetAct = null; render(); }
             else if (msg.type === 'ERROR') { showToast(msg.msg); cleanupPeer(); app.screen = 'home'; render(); }
@@ -1746,7 +1773,7 @@
       const bGoHome = document.getElementById('btnGoHome');
       if (bGoHome) bGoHome.addEventListener('click', () => { cleanupPeer(); app.game = null; app.screen = 'home'; render(); });
       const bAgain = document.getElementById('btnPlayAgain');
-      if (bAgain) bAgain.addEventListener('click', () => startNewMatch(g.players.map(p => ({ id: p.id, name: p.name, isBot: p.isBot }))));
+      if (bAgain) bAgain.addEventListener('click', () => startNewMatch(g.players.map(p => ({ id: p.id, name: p.name, isBot: p.isBot, left: p.left }))));
 
       // Action declaration
       document.querySelectorAll('[data-act]').forEach(btn => {
@@ -1820,10 +1847,127 @@
       document.getElementById('btnCloseR').addEventListener('click', closeModal);
     });
 
+    const STAY_KEY = 'coup';
+    // ==================== 防止意外離開 ====================
+    const inPlay = () => app.screen !== 'home';
+    const gameOver = () => Boolean(app.game && (app.game.winner || app.game.winnerId || app.game.result));
+    const tc = (zh, en) => (app.lang === 'tc' ? zh : en);
+
+    function readResume() {
+      try {
+        const s = JSON.parse(localStorage.getItem(STAY_KEY + '_resume'));
+        return s && Date.now() - s.time < 2 * 60 * 60 * 1000 ? s : null;
+      } catch (e) { return null; }
+    }
+    function clearResume() { try { localStorage.removeItem(STAY_KEY + '_resume'); } catch (e) {} }
+
+    // 記下目前的遊戲，萬一頁面關掉或重新整理，可以返回
+    function saveResume() {
+      if (!inPlay()) return;
+      if (app.screen === 'game' && gameOver()) { clearResume(); return; }
+      if (app.mode === 'client' && app.screen === 'lobby' && !app.lobbyPlayers.length) return;
+      const owner = app.mode !== 'client';
+      try {
+        localStorage.setItem(STAY_KEY + '_resume', JSON.stringify({
+          time: Date.now(), mode: app.mode, screen: app.screen, code: app.roomCode, me: app.myPlayerId,
+          name: app.playerName, game: owner && app.screen === 'game' ? app.game : null
+        }));
+      } catch (e) {}
+    }
+
+    function resumeGame(s) {
+      app.playerName = s.name || '';
+      if (s.mode === 'client') { joinOnlineRoom(s.code); return; }
+      if (s.mode === 'host') {
+        app.forcedCode = s.code;
+        startHostRoom();
+        if (s.game) {
+          // 其他玩家重新加入前，由電腦暫代
+          s.game.players.forEach(p => { if (p.id !== 'host' && !p.isBot) { p.isBot = true; p.left = true; } });
+          app.game = s.game;
+          app.screen = 'game';
+          syncAndRender();
+        }
+        return;
+      }
+      app.mode = s.mode;
+      app.myPlayerId = s.me;
+      app.game = s.game;
+      app.screen = 'game';
+      syncAndRender();
+    }
+
+    function showResumeBanner() {
+      const s = readResume();
+      if (app.screen !== 'home' || !s || document.getElementById('resumeBox')) return;
+      const box = document.createElement('section');
+      box.id = 'resumeBox';
+      box.className = 'panel';
+      box.style.cssText = 'display:flex;flex-direction:column;gap:10px;';
+      const room = s.mode === 'client' || s.mode === 'host' ? tc(`（房號 ${s.code}）`, ` (room ${s.code})`) : '';
+      box.innerHTML = `
+        <button type="button" class="btn btn-green" id="btnResume">${tc('返回剛才的遊戲', 'Return to your game')}${room}</button>
+        <button type="button" class="btn btn-outline" id="btnForget">${tc('不用了', 'No thanks')}</button>
+      `;
+      document.getElementById('mainView').prepend(box);
+      document.getElementById('btnResume').addEventListener('click', () => resumeGame(s));
+      document.getElementById('btnForget').addEventListener('click', () => { clearResume(); box.remove(); });
+    }
+
+    // Android 返回鍵：先關閉紀錄或說明視窗；遊戲中不會離開
+    function guardBack() {
+      if (inPlay() && !(history.state && history.state.stay)) history.pushState({ stay: true }, '');
+    }
+    window.addEventListener('popstate', () => {
+      const backdrop = document.getElementById('modalBackdrop');
+      const closable = !backdrop.classList.contains('hidden') && (typeof modalIsStatic === 'undefined' || modalIsStatic);
+      if (closable) closeModal();
+      if (!inPlay()) return;
+      if (!closable) showToast(tc('要離開遊戲，請按「返回主頁」', 'To leave, use the Back to Home button'));
+      history.pushState({ stay: true }, '');
+    });
+
+    // 按離開按鈕時先確認
+    document.addEventListener('click', e => {
+      const btn = e.target.closest('#btnBackHome, #btnBackHomeDock, #btnLeaveLobby, #btnGoHome');
+      if (btn && !gameOver()) {
+        const joined = !(app.mode === 'client' && app.screen === 'lobby' && !app.lobbyPlayers.length);
+        const msg = app.mode === 'host'
+          ? tc('你是房主，離開後整局會結束。確定離開？', 'You are the host. Leaving ends the game for everyone. Leave?')
+          : tc('確定離開這局遊戲？', 'Leave this game?');
+        if (joined && !window.confirm(msg)) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+        if (joined) clearResume();
+      }
+      setTimeout(() => { guardBack(); keepAwake(); }, 0);
+    }, true);
+
+    // 遊戲中保持螢幕開啟，避免鎖屏後斷線
+    let wakeLock = null;
+    async function keepAwake() {
+      if (!inPlay() || !navigator.wakeLock || (wakeLock && !wakeLock.released)) return;
+      try { wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {}
+    }
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') keepAwake(); });
+
+    // 部分瀏覽器不理會 overscroll-behavior，這裏直接阻止在頁頂向下拉
+    let touchY = 0;
+    document.addEventListener('touchstart', e => { touchY = e.touches[0].clientY; }, { passive: true });
+    document.addEventListener('touchmove', e => {
+      const down = e.touches[0].clientY > touchY;
+      touchY = e.touches[0].clientY;
+      if (!down || !e.cancelable || window.scrollY > 0) return;
+      for (let el = e.target; el && el !== document.body; el = el.parentElement) if (el.scrollTop > 0) return;
+      e.preventDefault();
+    }, { passive: false });
+
+    window.addEventListener('beforeunload', e => { if (inPlay() && !gameOver()) { e.preventDefault(); e.returnValue = ''; } });
+
+    history.replaceState(null, '');
+    new MutationObserver(() => { saveResume(); showResumeBanner(); })
+      .observe(document.getElementById('mainView'), { childList: true });
+
     // 關閉分頁時通知對方，讓電腦盡快接手
     window.addEventListener('pagehide', cleanupPeer);
-    // 仍在網上房間時，離開頁面前先詢問
-    window.addEventListener('beforeunload', e => { if (app.peer) { e.preventDefault(); e.returnValue = ''; } });
 
     window.addEventListener('load', () => {
       try {
